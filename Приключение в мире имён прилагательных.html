@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Приключение в мире имён прилагательных</title>
+<meta name="claude:search" content="Интерактивный тренажёр по русскому языку для 3 класса по теме «Имя прилагательное». Восемь игровых уровней, отдельный мир простых заданий для детей с особыми образовательными потребностями, три ступени сложности, звёзды, наклейки и итоговая викторина. Похож на детскую обучающую игру или школьное приложение.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8f5ff;--card:#fff;--ink:#23304a;--mut:#51607e;--blue:#4aa3ff;--yel:#ffd54a;--grn:#5cc97a;--org:#ff9a4a;--vio:#a98bf0;--okbg:#dff6e5;--hmbg:#fff0dc;--line:#b9d9f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c30;--card:#1f2b47;--ink:#eef3ff;--mut:#aab6d3;--okbg:#1f4a31;--hmbg:#4a3820;--line:#35507a}}
+:root[data-theme="dark"]{--bg:#141c30;--card:#1f2b47;--ink:#eef3ff;--mut:#aab6d3;--okbg:#1f4a31;--hmbg:#4a3820;--line:#35507a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:24px/1.4 system-ui,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:12px}
+h1{font-size:40px;line-height:1.15;margin:8px 0}h2{font-size:34px;margin:6px 0}h3{font-size:30px;margin:8px 0}
+.card{background:var(--card);border-radius:28px;padding:20px;margin:12px 0;border:3px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.b{font:inherit;font-weight:700;border:3px solid var(--blue);border-radius:20px;padding:12px 22px;min-height:56px;background:var(--blue);color:#0d2340;cursor:pointer}
+.b:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.b.s{background:var(--card);color:var(--ink);padding:8px 16px;min-height:48px;font-size:22px}
+.b.g{background:var(--grn);border-color:var(--grn);color:#0f3320}
+.b.y{background:var(--yel);border-color:var(--yel);color:#3a2c00}
+.b.o{background:var(--card);color:var(--ink)}
+.b.sel{background:var(--yel);border-color:var(--org);color:#3a2c00}
+.b.good{background:var(--grn);border-color:var(--grn);color:#0f3320}
+.b.soft{background:var(--hmbg);border-color:var(--org);color:var(--ink);opacity:.8}
+.b:disabled{cursor:default}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .b{width:100%;margin:0 0 14px}
+.big{font-size:84px;text-align:center;line-height:1.1}
+.meta{color:var(--mut);font-size:22px}
+.fb{margin-top:14px;padding:14px 18px;border-radius:20px;background:var(--okbg);display:none}
+.fb.soft{background:var(--hmbg)}.fb.show{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{display:inline-block;padding:8px 16px;border-radius:16px;background:var(--yel);color:#3a2c00;font-weight:700}
+.zone{min-height:70px;border:3px dashed var(--line);border-radius:20px;padding:10px;margin-bottom:12px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.map .b{text-align:left;display:block;width:100%}
+.mut{color:var(--mut)}
+textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:18px;border:3px solid var(--line);padding:12px;background:var(--bg);color:var(--ink);min-height:120px}
+.q{border-left:10px solid var(--blue);padding-left:14px;margin:12px 0}
+@media(max-width:560px){body{font-size:24px}h1{font-size:34px}.big{font-size:68px}.two{gap:10px}.b{padding:12px 14px}}
+</style></head>
+<body><div class="wrap"><div id="hd"></div><div id="app"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={tier:'B',teacher:false,stars:0,stickers:[],done:{}};
+let R={};
+const PRAISE=['Отлично! Ты справился!','Правильно! Молодец!','Здорово! Продолжаем!'];
+const QW=['какой?','какая?','какое?','какие?'];
+const C=(g,q,o,a,w,h,e,m,c,fix)=>({t:'choice',g,q,o,a:[].concat(a),w,h,e,m,c,fix});
+const M=(g,q,pairs,h,w)=>({t:'match',g,q,pairs,h,w:w||'Эта пара не подходит. Подумай ещё.'});
+const B=(g,ans,c)=>({t:'build',g,q:'Собери предложение. Нажимай на слова по порядку.',ans,c,h:'Сначала подумай: какое слово начинает предложение?',w:'Проверь порядок слов. Прилагательное стоит перед предметом.'});
+const F=(q,min,e)=>({t:'free',g:'предложения',q,min,e,h:'Подумай: какой он? какая она? какое оно?'});
+const TF=['Верно','Неверно'];
+const EG='Подставь слова он, она, оно, они. Какое слово подходит?';
+const LV=[
+{id:1,name:'Знакомство с прилагательным',icon:'🐞',intro:'<p>Имя прилагательное — слово, которое обозначает <b>признак предмета</b> и отвечает на вопросы <b>какой? какая? какое? какие?</b></p><div class="chips"><span class="chip">🍎 красное яблоко</span><span class="chip">🐱 пушистый кот</span><span class="chip">🎄 высокая ёлка</span><span class="chip">💐 красивые цветы</span><span class="chip">🍬 сладкая конфета</span></div>',tasks:[
+C('понятие','Нажми на слово, которое описывает предмет.',['красное','яблоко'],'красное','Яблоко — предмет. Красное — его признак: какое яблоко? красное.','Задай вопрос: какое яблоко?','🍎'),
+C('понятие','Нажми на слово, которое описывает предмет.',['пушистый','кот'],'пушистый','Кот — предмет. Какой кот? пушистый. Это признак.','Задай вопрос: какой кот?','🐱'),
+C('понятие','Нажми на слово, которое описывает предмет.',['ёлка','высокая'],'высокая','Ёлка — предмет. Какая ёлка? высокая. Это признак.','Задай вопрос: какая ёлка?','🎄'),
+C('понятие','Нажми на слово, которое описывает предмет.',['красивые','цветы'],'красивые','Цветы — предмет. Какие цветы? красивые. Это признак.','Задай вопрос: какие цветы?','💐'),
+C('понятие','Нажми на слово, которое описывает предмет.',['конфета','сладкая'],'сладкая','Конфета — предмет. Какая конфета? сладкая. Это признак.','Задай вопрос: какая конфета?','🍬')]},
+{id:2,name:'Найди прилагательное',icon:'🦋',intro:'<p>Прилагательное — это слово-признак. Проверь слово вопросом <b>какой?</b> Если вопрос подходит, это прилагательное.</p>',tasks:[
+C('распознавание','Выбери все имена прилагательные.',['дом','красивый','бежать','зелёный','стол','пушистый'],['красивый','зелёный','пушистый'],'Красивый, зелёный, пушистый отвечают на вопрос «какой?». Дом и стол — предметы, бежать — действие.','Проверь каждое слово вопросом «какой?».',null,true),
+C('распознавание','Найди прилагательное: «Над лесом плыло белое облако».',['лесом','плыло','белое','облако'],'белое','Какое облако? белое. Значит, «белое» — прилагательное.','Задай вопрос: какое облако?'),
+C('распознавание','Найди лишнее слово.',['сладкий','кислый','горький','бежать'],'бежать','Три слова — признаки (какой?). «Бежать» — действие.','Какие слова отвечают на вопрос «какой?»'),
+C('распознавание','Найди лишнее слово.',['мяч','кукла','красный','книга'],'красный','Три слова — предметы. «Красный» — признак.','Какое слово отвечает на вопрос «какой?»'),
+{t:'sort',g:'распознавание',q:'Разложи слова: нажми на слово, потом на нужную группу.',cats:['Предмет (что? кто?)','Признак (какой? какая?)'],words:[['книга',0],['добрый',1],['мяч',0],['синий',1],['лиса',0],['быстрая',1]],h:'Признак отвечает на вопрос «какой?» или «какая?».',w:'Подумай: слово обозначает предмет или признак предмета?'},
+C('распознавание','Найди прилагательные в тексте: «Зимой выпал пушистый снег. Дети катались с высокой горки».',['Зимой','выпал','пушистый','снег','Дети','катались','высокой','горки'],['пушистый','высокой'],'Какой снег? пушистый. Какой горки? высокой. Это прилагательные.','Выбирай слова, которые отвечают на вопрос «какой?»',null,true,true)]},
+{id:3,name:'Волшебные вопросы',icon:'🌈',intro:'<p>Вопрос зависит от предмета:</p><div class="chips"><span class="chip">он — какой?</span><span class="chip">она — какая?</span><span class="chip">оно — какое?</span><span class="chip">они — какие?</span></div>',tasks:[
+M('вопросы','Соедини слово и вопрос.',[['снег','какой?'],['роза','какая?'],['море','какое?'],['облака','какие?']],'Подставь слова: он, она, оно, они.'),
+M('вопросы','Соедини признак и вопрос.',[['белый','какой?'],['красивая','какая?'],['глубокое','какое?'],['пушистые','какие?']],'Посмотри на окончание слова.'),
+C('вопросы','Выбери вопрос к слову «ёлка».',QW,'какая?','Ёлка — она. Значит: какая ёлка?',EG,'🎄',false,false,true),
+C('вопросы','Выбери вопрос к слову «яблоко».',QW,'какое?','Яблоко — оно. Значит: какое яблоко?',EG,'🍎',false,false,true),
+C('вопросы','Выбери вопрос к слову «дети».',QW,'какие?','Дети — они. Значит: какие дети?',EG,'👧👦',false,false,true),
+C('вопросы','Выбери вопрос к слову «стол».',QW,'какой?','Стол — он. Значит: какой стол?',EG,'🪑',false,false,true)]},
+{id:4,name:'Подбери признак',icon:'🍀',intro:'<p>К одному предмету можно подобрать подходящий признак. Подумай: так бывает на самом деле?</p>',tasks:[
+C('подбор','Подбери признак: солнце — какое?',['яркое','холодное','деревянное'],'яркое','Солнце яркое. Оно не холодное и не деревянное.','Подумай, каким бывает солнце.','☀️'),
+C('подбор','Подбери признак: лимон — какой?',['кислый','пушистый','высокий'],'кислый','Лимон кислый.','Вспомни вкус лимона.','🍋'),
+C('подбор','Подбери признак: снег — какой?',['белый','сладкий','горячий'],'белый','Снег белый.','Какого цвета снег?','❄️'),
+C('подбор','Подбери признак: котёнок — какой?',['маленький','тяжёлый','стеклянный'],'маленький','Котёнок маленький.','Котёнок — это малыш кошки.','🐈'),
+C('подбор','Выбери два подходящих признака для зайца.',['серый','быстрый','каменный','высокий'],['серый','быстрый'],'Заяц серый и быстрый. Каменным и высоким он не бывает.','Вспомни, как выглядит заяц.','🐰',true)]},
+{id:5,name:'Собери словосочетание',icon:'🐢',intro:'<p>Прилагательное и предмет подбираются по роду и числу: <b>зелёная трава</b>, <b>сладкое яблоко</b>, <b>высокий дом</b>, <b>весёлые дети</b>.</p>',tasks:[
+M('словосочетания','Соедини слова в словосочетания.',[['зелёная','трава'],['сладкое','яблоко'],['высокий','дом'],['весёлые','дети']],'Трава — она, значит: зелёная.'),
+C('согласование','Выбери окончание: зелён… трава',['ая','ый','ое'],'ая','Трава — она. Какая? зелёная.','Задай вопрос: какая трава?','🌿',false,false,true),
+C('согласование','Выбери окончание: ярк… солнце',['ая','ое','ый'],'ое','Солнце — оно. Какое? яркое.','Задай вопрос: какое солнце?','☀️',false,false,true),
+C('согласование','Выбери окончание: красив… цветы',['ые','ая','ое'],'ые','Цветы — они. Какие? красивые.','Задай вопрос: какие цветы?','🌷',false,false,true),
+C('согласование','Выбери окончание: больш… дом',['ой','ая','ое'],'ой','Дом — он. Какой? большой.','Задай вопрос: какой дом?','🏠',false,false,true)]},
+{id:6,name:'Опиши предмет',icon:'🚀',intro:'<p>Чтобы описать предмет, подбери 2–3 слова-признака. Потом составь предложение.</p>',tasks:[
+C('подбор','Выбери слова, которые подходят к собаке.',['добрая','пушистая','деревянная','весёлая','стеклянная'],['добрая','пушистая','весёлая'],'Собака может быть доброй, пушистой, весёлой. Деревянной и стеклянной она не бывает.','Выбери 3 слова.','🐶',true),
+C('подбор','Выбери слова, которые подходят к слону.',['большой','серый','стеклянный','сладкий'],['большой','серый'],'Слон большой и серый.','Выбери 2 слова.','🐘',true),
+B('предложения','Пушистый котёнок спит.'),B('предложения','Яркое солнце светит.'),B('предложения','Красивые цветы растут.')]},
+{id:7,name:'Грамматический детектив',icon:'🎈',intro:'<p>Ты — детектив! Находи ошибки в словах и предложениях. Помни: прилагательное меняется вместе с предметом.</p>',tasks:[
+C('согласование','Найди ошибку: «На небе светило яркая солнце».',['светило','яркая','солнце'],'яркая','Солнце — оно. Какое? яркое. Правильно: яркое солнце.','Задай вопрос к слову «солнце».','🕵️'),
+C('согласование','Выбери правильный вариант.',['яркое солнце','яркая солнце','яркый солнце'],'яркое солнце','Солнце — оно, значит: яркое солнце.','Солнце — он, она или оно?','☀️'),
+C('словосочетания','Найди неправильное словосочетание.',['синее небо','зелёная трава','весёлый девочка','высокие деревья'],'весёлый девочка','Девочка — она. Какая? весёлая. Правильно: весёлая девочка.','Проверь каждое слово вопросом.'),
+C('согласование','Выбери нужное слово: «Весной цвели … яблони».',['белые','белый','белая'],'белые','Яблони — они. Какие? белые.','Яблони — это «они».'),
+C('понятие','Верно или неверно? Слово «красный» отвечает на вопрос «какой?»',TF,'Верно','Красный — какой? Да, это признак.','Подставь слово в вопрос.',null,false,false,true),
+C('понятие','Верно или неверно? Слово «бежать» — имя прилагательное.',TF,'Неверно','«Бежать» отвечает на вопрос «что делать?». Это действие.','Прилагательное отвечает на вопрос «какой?»',null,false,false,true),
+C('распознавание','Найди прилагательные: «Жил добрый старый волк. Он любил тёплое солнце».',['Жил','добрый','старый','волк','любил','тёплое','солнце'],['добрый','старый','тёплое'],'Какой волк? добрый, старый. Какое солнце? тёплое.','Три слова-признака.',null,true,true),
+B('предложения','Маленький ёжик нашёл спелое яблоко.',true)]},
+{id:8,name:'Творческая мастерская',icon:'🦄',free:1,intro:'<p>Здесь нет правильных и неправильных ответов. Пиши, как хочешь. Этот уровень можно пропустить.</p>',tasks:[
+F('Опиши любимое животное. Используй не меньше трёх слов-признаков.',5,'🐾'),
+F('Придумай описание сказочного героя.',5,'🧙'),
+F('Составь предложение с тремя прилагательными.',4,'✏️'),
+F('Закончи текст: «Весной появились … листья. На небе светит … солнце».',3,'🌱')]}];
+const EASY={id:'E',name:'Мир простых заданий',icon:'🐻',easy:1,intro:'<p>Здесь нет времени и нет штрафов. Выбирай слово к картинке. Нажми 🔊 — и я прочитаю задание.</p>',tasks:[
+C('понятие','Какое яблоко?',['красное','синее'],'красное','Посмотри на картинку: яблоко красное.','Какого цвета яблоко?','🍎'),
+C('понятие','Какой кот?',['пушистый','высокий'],'пушистый','Кот пушистый.','Какой он на ощупь?','🐱'),
+C('вопросы','Какой мяч? Мяч — он.',['круглый','круглая'],'круглый','Мяч — он. Значит: какой? круглый.','Мяч — он.','⚽'),
+M('подбор','Соедини картинку и слово.',[['☀️ солнце','яркое'],['❄️ снег','белый']],'Солнце яркое. Снег белый.'),
+C('подбор','Какой слон?',['большой','маленький'],'большой','Слон большой.','Посмотри на слона.','🐘'),
+C('согласование','Один цветок. Какой цветок?',['красивый','красивые'],'красивый','Цветок один. Значит: красивый цветок.','Один — он.','🌷'),
+C('согласование','Много цветов. Какие цветы?',['красивые','красивый'],'красивые','Цветов много. Значит: красивые цветы.','Много — они.','🌷🌷🌷'),
+C('вопросы','Трава — она. Какая трава?',['зелёная','зелёный'],'зелёная','Трава — она. Значит: зелёная трава.','Она — какая?','🌿'),
+C('подбор','Какой лимон?',['кислый','сладкий'],'кислый','Лимон кислый.','Вспомни вкус лимона.','🍋'),
+C('предложения','Закончи предложение: «На небе светит … солнце».',['яркое','пушистый'],'яркое','Солнце — оно. Какое? яркое.','Оно — какое?','🌤️')]};
+const STK=['🐞','🦋','🌈','🍀','🐢','🚀','🎈','🦄'];
+function hdr(){$('#hd').innerHTML=`<div class="bar"><button class="b s" onclick="home()">🏠 Домой</button><b>⭐ ${S.stars}</b><button class="b s" onclick="rule()">📖 Правило</button><button class="b s ${S.teacher?'sel':''}" onclick="togT()">${S.teacher?'👩‍🏫 С учителем':'🧒 Сам'}</button></div>`}
+function app(h){$('#app').innerHTML=h;window.scrollTo(0,0);hdr();try{speechSynthesis.cancel()}catch(e){}}
+function togT(){S.teacher=!S.teacher;if(R.T&&R.lv&&!R.done)show();else hdr()}
+function setT(t){S.tier=t;home()}
+function home(){R={};const T={A:'🌱 Первые шаги',B:'⭐ Путешественник',C:'🚀 Мастер слов'};
+app(`<div class="card"><div class="big">🦉🐱🐰</div><h1>Приключение в мире имён прилагательных</h1><p>Привет! Я Совёнок Грамотей. Вместе с Котёнком Пушком и Зайчиком Знайкой мы отправимся в путешествие по стране слов. Готов?</p>
+<div class="row"><button class="b g" onclick="map()">▶ Начать обучение</button><button class="b y" onclick="start(EASY)">🐻 Мир простых заданий</button></div></div>
+<div class="card"><h3>Задания для меня</h3><div class="row">${Object.keys(T).map(k=>`<button class="b ${S.tier===k?'sel':'o'}" onclick="setT('${k}')">${T[k]}</button>`).join('')}</div>
+<p class="mut">${S.tier=='A'?'Два варианта ответа и подсказки.':S.tier=='B'?'Основные задания: варианты, подбор слов, словосочетания.':'Основные задания и трудные: тексты и предложения.'}</p>
+<div class="row"><button class="b s" onclick="ach()">🏅 Мои награды</button></div></div>`)}
+function go(i){if(!S.teacher&&i>0&&!S.done[LV[i-1].id])return;start(LV[i])}
+function map(){app(`<div class="card"><h2>Карта путешествия</h2><div class="map">${LV.map((l,i)=>{const open=S.teacher||i==0||S.done[LV[i-1].id];return`<button class="b ${S.done[l.id]?'g':open?'':'s'}" ${open?'':'disabled'} onclick="go(${i})">${open?l.icon:'🔒'} ${i+1}. ${l.name}${S.done[l.id]?' ✔':''}</button>`}).join('')}
+<button class="b y" ${(S.teacher||S.done[7])?'':'disabled'} onclick="quiz()">${(S.teacher||S.done[7])?'🏆':'🔒'} Итоговая викторина</button><button class="b" onclick="start(EASY)">🐻 Мир простых заданий</button></div></div>`)}
+function ach(){app(`<div class="card"><h2>Мои награды</h2><p>⭐ Звёзды: <b>${S.stars}</b></p><p>Наклейки:</p><div class="big" style="text-align:left;font-size:56px">${LV.map(l=>S.stickers.includes(l.icon)?l.icon:'▫️').join(' ')} ${S.stickers.includes('🐻')?'🐻':'▫️'} ${S.stickers.includes('🏆')?'🏆':'▫️'}</div><p class="mut">Результаты сохраняются, пока открыта страница.</p><button class="b" onclick="map()">К карте</button></div>`)}
+function rule(){app(`<div class="card"><h2>🦉 Вспомни правило</h2><p>Имя прилагательное обозначает <b>признак предмета</b> и отвечает на вопросы:</p>
+<div class="q"><b>какой?</b> — белый снег (он)</div><div class="q" style="border-color:var(--org)"><b>какая?</b> — красивая роза (она)</div><div class="q" style="border-color:var(--grn)"><b>какое?</b> — глубокое море (оно)</div><div class="q" style="border-color:var(--vio)"><b>какие?</b> — пушистые облака (они)</div>
+<p>Как задать вопрос: подставь слово <b>он, она, оно</b> или <b>они</b>.</p><button class="b" onclick="${R.T&&!R.done?'show()':'home()'}">Понятно!</button></div>`)}
+function start(lv){const tasks=lv.tasks.filter(t=>!t.c||S.tier=='C');R={lv,tasks,i:-1,first:0,log:[],done:0};show()}
+function quiz(){const tags=['понятие','вопросы','распознавание','подбор','согласование','словосочетания','предложения'];let pool=[];LV.forEach(l=>l.tasks.forEach(t=>{if(t.t!='free'&&!t.c)pool.push(t)}));let q=[];tags.forEach(g=>q.push(...shuf(pool.filter(t=>t.g==g)).slice(0,2)));
+R={lv:{id:'Q',name:'Итоговая викторина',icon:'🏆',quiz:1,intro:'<p>Последнее испытание! Здесь собраны задания по всем темам. Ты справишься!</p>'},tasks:shuf(q),i:-1,first:0,log:[],done:0};show()}
+function nx(){R.i++;if(R.i>=R.tasks.length)return fin();show()}
+function back(){if(R.i>0){R.i--;show()}}
+function show(){R.done=0;if(R.i<0){app(`<div class="card"><h2>${R.lv.icon} ${R.lv.name}</h2>${R.lv.intro}<div class="row"><button class="b g" onclick="nx()">Дальше ▶</button></div></div>`);return}
+const T=R.T=R.tasks[R.i];R.att=0;R.fin=0;R.sel=[];let body='';
+if(T.t=='choice'){let o=T.o;if(S.tier=='A'&&!T.m&&o.length>2){const w=o.find(x=>!T.a.includes(x));o=[T.a[0],w];if(!T.fix)o=shuf(o)}else if(!T.fix)o=shuf(o);R.o=o;
+body=`<div class="opts">${o.map((x,k)=>`<button class="b o" id="o${k}" onclick="pick(${k})">${x}</button>`).join('')}</div>`}
+if(T.t=='match'){R.r=shuf(T.pairs.map(p=>p[1]));R.ml=null;R.md=0;
+body=`<div class="two" style="margin-top:14px"><div>${T.pairs.map((p,i)=>`<button class="b o" id="L${i}" onclick="ml(${i})">${p[0]}</button>`).join('')}</div><div>${R.r.map((x,j)=>`<button class="b o" id="R${j}" onclick="mr(${j})">${x}</button>`).join('')}</div></div>`}
+if(T.t=='sort'){R.ws=shuf(T.words);R.sc=null;R.sd=0;
+body=`<div class="chips" id="ch">${R.ws.map((w,k)=>`<button class="b o" id="c${k}" onclick="sp(${k})">${w[0]}</button>`).join('')}</div><div class="two">${T.cats.map((c,i)=>`<div><b>${c}</b><div class="zone chips" id="z${i}" onclick="cs(${i})" style="cursor:pointer;min-height:100px"></div></div>`).join('')}</div>`}
+if(T.t=='build'){R.bw=T.ans.split(' ');let s;do{s=shuf(R.bw)}while(s.join(' ')==T.ans);R.bw=s;R.b=[];
+body=`<div class="zone chips" id="bl"></div><div class="chips" id="bc">${R.bw.map((w,k)=>`<button class="b o" id="w${k}" onclick="bp(${k})">${w}</button>`).join('')}</div>`}
+if(T.t=='free')body=`<textarea id="tx" placeholder="Пиши здесь…"></textarea>`;
+const multi=T.m||T.t=='build'||T.t=='free';
+app(`<div class="card"><div class="meta">${R.lv.icon} ${R.lv.name} · задание ${R.i+1} из ${R.tasks.length}</div>${T.e?`<div class="big">${T.e}</div>`:''}<h3>${T.q}</h3>${S.teacher?`<p class="mut">🦉 ${T.h||'Задай вопрос к слову: какой? какая? какое? какие?'}</p>`:''}${body}
+<div class="fb" id="fb"></div><div class="row">${multi?`<button class="b y" id="ck" onclick="chk()">✔ Проверить</button>`:''}<button class="b g" id="nxt" style="display:none" onclick="nx()">${R.i==R.tasks.length-1?'Завершить 🏁':'Дальше ▶'}</button>
+<button class="b s" onclick="hint()">💡 Подсказка</button><button class="b s" onclick="say()">🔊</button><button class="b s" onclick="oral()">🗣 Устно</button>${R.i>0?'<button class="b s" onclick="back()">◀ Назад</button>':''}</div></div>`)}
+function fb(h,soft){const f=$('#fb');f.className='fb show'+(soft?' soft':'');f.innerHTML=h}
+function hint(){fb('🦉 '+(R.T.h||'Задай вопрос к слову: какой? какая? какое? какие?'),1)}
+function ok(extra){if(R.fin)return;R.fin=1;R.done=0;if(R.att==0){R.first++;S.stars++}else if(R.lv.easy)S.stars++;R.log.push({g:R.T.g,ok:R.att==0});
+fb('🐱 '+(extra||PRAISE[Math.floor(Math.random()*3)])+(S.teacher&&R.T.w?'<br><span class="mut">'+R.T.w+'</span>':''));$('#nxt').style.display='';if($('#ck'))$('#ck').style.display='none'}
+function bad(){R.att++;let m=(R.att%2?'Попробуй ещё раз! ':'Давай подумаем вместе. ')+(R.T.w||'');if(R.att>=2&&R.T.h)m+='<br>💡 '+R.T.h;fb('🦉 '+m,1)}
+function pick(k){if(R.fin)return;const T=R.T,b=$('#o'+k);
+if(T.m){const p=R.sel.indexOf(k);p<0?R.sel.push(k):R.sel.splice(p,1);b.classList.toggle('sel');return}
+if(T.a.includes(R.o[k])){b.classList.add('good');ok()}else{b.classList.add('soft');b.disabled=true;bad()}}
+function chk(){if(R.fin)return;const T=R.T;
+if(T.t=='choice'){const g=R.sel.map(k=>R.o[k]).sort().join('|'),a=T.a.slice().sort().join('|');if(g==a){R.sel.forEach(k=>{$('#o'+k).className='b good'});ok()}else{R.sel.forEach(k=>$('#o'+k).classList.remove('sel'));R.sel=[];bad()}}
+if(T.t=='build'){R.b.join(' ')==T.ans?ok():bad()}
+if(T.t=='free'){const n=$('#tx').value.trim().split(/\s+/).filter(Boolean).length;if(n>=T.min)ok('Молодец! Прочитай свой текст вслух.');else fb('🦉 Напиши хотя бы '+T.min+' слов(а). Ты можешь!',1)}}
+function ml(i){if(R.fin||$('#L'+i).disabled)return;if(R.ml!=null)$('#L'+R.ml).classList.remove('sel');R.ml=i;$('#L'+i).classList.add('sel')}
+function mr(j){if(R.fin||$('#R'+j).disabled)return;if(R.ml==null){fb('🦉 Сначала выбери слово слева.',1);return}
+const i=R.ml,L=$('#L'+i),Rb=$('#R'+j);L.classList.remove('sel');R.ml=null;
+if(R.T.pairs[i][1]==R.r[j]){L.className=Rb.className='b good';L.disabled=Rb.disabled=true;if(++R.md==R.T.pairs.length)ok()}else bad()}
+function sp(k){if(R.fin)return;if(R.sc!=null&&$('#c'+R.sc))$('#c'+R.sc).classList.remove('sel');R.sc=k;$('#c'+k).classList.add('sel')}
+function cs(c){if(R.fin)return;if(R.sc==null){fb('🦉 Сначала нажми на слово.',1);return}
+const k=R.sc;R.sc=null;if(R.ws[k][1]==c){$('#c'+k).remove();$('#z'+c).insertAdjacentHTML('beforeend',`<span class="chip">${R.ws[k][0]}</span>`);if(++R.sd==R.ws.length)ok()}else{$('#c'+k).classList.remove('sel');bad()}}
+function bp(k){if(R.fin||R.b.includes(R.bw[k])&&$('#w'+k).disabled)return;$('#w'+k).disabled=true;$('#w'+k).classList.add('soft');R.b.push(R.bw[k]);rb()}
+function rb(){$('#bl').innerHTML=R.b.map((w,i)=>`<button class="b sel" onclick="bu(${i})">${w}</button>`).join('')}
+function bu(i){if(R.fin)return;const w=R.b.splice(i,1)[0];for(let k=0;k<R.bw.length;k++){const e=$('#w'+k);if(R.bw[k]==w&&e.disabled){e.disabled=false;e.classList.remove('soft');break}}rb()}
+function atxt(T){return T.t=='choice'?T.a.join(', '):T.t=='match'?T.pairs.map(p=>p[0]+' — '+p[1]).join('; '):T.t=='sort'?T.words.map(w=>w[0]+' → '+T.cats[w[1]]).join('; '):T.t=='build'?T.ans:''}
+function oral(){const T=R.T;if(R.fin)return;fb(`🗣 Ответь вслух. <br>👩‍🏫 Учитель, ответ верный?${T.t!='free'?'<br><span class="mut">Ответ: '+atxt(T)+'</span>':''}<div class="row"><button class="b g" onclick="ok(\'Молодец! Устный ответ засчитан.\')">✔ Верно</button><button class="b s" onclick="fb(\'🦉 Подумай ещё и попробуй снова.\',1)">↻ Ещё раз</button></div>`,1)}
+function say(){if(!('speechSynthesis' in window)){fb('🦉 Озвучивание не работает на этом устройстве. Прочитай задание вместе с учителем.',1);return}
+const T=R.T;let t=T.q+'. '+(T.o?(R.o||T.o).join('. '):'');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.85;speechSynthesis.speak(u)}
+function fin(){R.done=1;const lv=R.lv;S.done[lv.id]=1;if(lv.quiz){S.stickers.includes('🏆')||S.stickers.push('🏆');return qres()}
+const st=lv.easy?'🐻':lv.icon;S.stickers.includes(st)||S.stickers.push(st);const n=R.tasks.length;
+app(`<div class="card"><div class="big">🏅${st}</div><h2>Уровень пройден!</h2><p>${lv.name}</p><p>⭐ Звёзды с первой попытки: ${R.first} из ${n}</p><p>Ты получил наклейку ${st}!</p><div class="row"><button class="b g" onclick="${lv.easy?'home()':'map()'}">${lv.easy?'🏠 Домой':'🗺 К карте'}</button><button class="b y" onclick="start(${lv.easy?'EASY':'LV['+LV.indexOf(lv)+']'})">↻ Пройти ещё раз</button></div></div>`)}
+function qres(){const g={};R.log.forEach(x=>{(g[x.g]=g[x.g]||[0,0])[1]++;if(x.ok)g[x.g][0]++});const keys=Object.keys(g);const good=keys.filter(k=>g[k][0]/g[k][1]>=.5),rep=keys.filter(k=>g[k][0]/g[k][1]<.5);
+app(`<div class="card"><div class="big">🏆</div><h2>Викторина пройдена!</h2><p>Выполнено заданий: <b>${R.tasks.length}</b><br>Верно с первой попытки: <b>${R.first}</b></p>
+<p>✅ Освоено: ${good.length?good.join(', '):'пока нет — всё впереди!'}</p><p>🔁 Стоит повторить: ${rep.length?rep.join(', '):'всё отлично!'}</p><p>🏅 Награды: ${S.stickers.join(' ')} · ⭐ ${S.stars}</p><p class="mut">Ты соревнуешься только с самим собой.</p>
+<div class="row"><button class="b g" onclick="map()">🗺 К карте</button><button class="b y" onclick="quiz()">↻ Ещё раз</button></div></div>`)}
+home();
+</script></body></html>
